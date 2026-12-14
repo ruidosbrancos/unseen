@@ -2,9 +2,15 @@
 
 > Lending a hand to a small indie company currently strapped for resources.
 
-Chrome and Firefox extension for the desktop TikTok Web bugs they refuse to fix themselves.
+Chrome and Firefox extension to watch TikTok stories anonymously and fix the desktop Web bugs they refuse to fix themselves.
 
-## What it fixes
+## What it does
+
+### Anonymous story viewing
+
+Blocks TikTok's story view receipts (`story/view`, `story/sec/`), play/stats endpoints (`aweme/stats`, `item/stats`, `interaction/`), and analytics telemetry hosts directly in the page (`fetch`, `XMLHttpRequest`, and `sendBeacon`) with a harmless local `200 OK` response so nothing retries or errors out. Includes its own toggle in the popup.
+
+### Desktop Web fixes
 
 Ever had to hit F5 because TikTok decided it's a sin to watch a video from the Reposts tab and return to it without the whole tab disappearing? Yeah.
 

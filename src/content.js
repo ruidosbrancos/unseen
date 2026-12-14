@@ -3,23 +3,31 @@
 
   const api = typeof browser !== 'undefined' ? browser : chrome;
   let isEnabled = true;
+  let anonymousStories = true;
 
-  function applyEnabledState(enabled) {
+  function applySettings(enabled, anonStories) {
     isEnabled = enabled;
+    anonymousStories = anonStories;
     document.documentElement.classList.toggle('indietok-disabled', !enabled);
-    window.dispatchEvent(new CustomEvent('indietok:toggle', { detail: { enabled } }));
+    window.dispatchEvent(
+      new CustomEvent('indietok:toggle', {
+        detail: { enabled, anonymousStories: anonStories },
+      })
+    );
     if (enabled) {
       ensureRepostTabVisible();
     }
   }
 
-  api.storage?.local?.get({ enabled: true }, (res) => {
-    applyEnabledState(res?.enabled !== false);
+  api.storage?.local?.get({ enabled: true, anonymousStories: true }, (res) => {
+    applySettings(res?.enabled !== false, res?.anonymousStories !== false);
   });
 
   api.storage?.onChanged?.addListener((changes, area) => {
-    if (area === 'local' && 'enabled' in changes) {
-      applyEnabledState(changes.enabled.newValue !== false);
+    if (area === 'local') {
+      const nextEnabled = 'enabled' in changes ? changes.enabled.newValue !== false : isEnabled;
+      const nextAnon = 'anonymousStories' in changes ? changes.anonymousStories.newValue !== false : anonymousStories;
+      applySettings(nextEnabled, nextAnon);
     }
   });
 

@@ -2,9 +2,131 @@
   'use strict';
 
   let isEnabled = true;
+  let anonymousStories = true;
 
   const DM_EDITOR_CONTAINER = '[data-e2e="dm-new-input-editor"]';
   const DM_TEXTBOX_SELECTOR = '.public-DraftEditor-content[contenteditable="true"][role="textbox"]';
+
+  // 0. Anonymous story viewing (blocks story view, play/stats, and telemetry requests)
+  const TELEMETRY_HOSTS = [
+    'analytics.tiktok.com',
+    'mcs-va.tiktokv.com',
+    'mcs-sg.tiktokv.com',
+    'mon-va.tiktokv.com',
+    'mon.tiktokv.com',
+    'log-va.tiktokv.com',
+  ];
+
+  const STORY_POST_PATTERNS = [
+    // Story view receipts
+    /\/tiktok\/v1\/story\/view(\/|$)/i,
+    /\/tiktok\/story\/view(\/|$)/i,
+    /\/api\/story\/view(\/|$)/i,
+    /\/api\/[^/]+\/story\/view(\/|$)/i,
+    /\/api\/[^/]+\/story\/sec\//i,
+    // Play / stats / interaction receipts
+    /\/aweme\/v1\/aweme\/stats(\/|$)/i,
+    /\/api\/item\/stats(\/|$)/i,
+    /\/api\/[^/]+\/interaction\//i,
+  ];
+
+  function shouldBlockStoryRequest(rawUrl, method) {
+    if (!isEnabled || !anonymousStories || !rawUrl) return false;
+    try {
+      const parsed = new URL(String(rawUrl), location.href);
+      const host = parsed.hostname.toLowerCase();
+
+      if (TELEMETRY_HOSTS.some((h) => host === h || host.endsWith(`.${h}`))) {
+        return true;
+      }
+
+      const isTikTokHost =
+        host === 'tiktok.com' ||
+        host.endsWith('.tiktok.com') ||
+        host === 'tiktokv.com' ||
+        host.endsWith('.tiktokv.com');
+
+      if (isTikTokHost && String(method || 'GET').toUpperCase() === 'POST') {
+        return STORY_POST_PATTERNS.some((re) => re.test(parsed.pathname));
+      }
+    } catch {
+      return false;
+    }
+    return false;
+  }
+
+  const MOCK_OK_BODY = '{"status_code":0,"statusCode":0,"status_msg":""}';
+
+  // Intercept fetch
+  const originalFetch = window.fetch;
+  if (typeof originalFetch === 'function') {
+    window.fetch = function (input, init) {
+      const url = typeof input === 'string' ? input : input?.url || '';
+      const method = init?.method || (input instanceof Request ? input.method : 'GET');
+      if (shouldBlockStoryRequest(url, method)) {
+        return Promise.resolve(
+          new Response(MOCK_OK_BODY, {
+            status: 200,
+            statusText: 'OK',
+            headers: { 'Content-Type': 'application/json' },
+          })
+        );
+      }
+      return originalFetch.apply(this, arguments);
+    };
+  }
+
+  // Intercept XMLHttpRequest
+  const originalXhrOpen = XMLHttpRequest.prototype.open;
+  const originalXhrSend = XMLHttpRequest.prototype.send;
+
+  XMLHttpRequest.prototype.open = function (method, url) {
+    this._indietokMethod = method;
+    this._indietokUrl = url;
+    return originalXhrOpen.apply(this, arguments);
+  };
+
+  XMLHttpRequest.prototype.send = function () {
+    if (shouldBlockStoryRequest(this._indietokUrl, this._indietokMethod)) {
+      const xhr = this;
+      const responseValue =
+        xhr.responseType === 'json'
+          ? { status_code: 0, statusCode: 0, status_msg: '' }
+          : xhr.responseType === 'arraybuffer'
+            ? new ArrayBuffer(0)
+            : MOCK_OK_BODY;
+
+      queueMicrotask(() => {
+        try {
+          Object.defineProperty(xhr, 'readyState', { value: 4, configurable: true });
+          Object.defineProperty(xhr, 'status', { value: 200, configurable: true });
+          Object.defineProperty(xhr, 'statusText', { value: 'OK', configurable: true });
+          if (xhr.responseType === '' || xhr.responseType === 'text') {
+            Object.defineProperty(xhr, 'responseText', { value: MOCK_OK_BODY, configurable: true });
+          }
+          Object.defineProperty(xhr, 'response', { value: responseValue, configurable: true });
+        } catch {
+          // Ignore non-configurable property errors
+        }
+        xhr.dispatchEvent(new Event('readystatechange'));
+        xhr.dispatchEvent(new ProgressEvent('load'));
+        xhr.dispatchEvent(new ProgressEvent('loadend'));
+      });
+      return;
+    }
+    return originalXhrSend.apply(this, arguments);
+  };
+
+  // Intercept navigator.sendBeacon
+  if (navigator && typeof navigator.sendBeacon === 'function') {
+    const originalSendBeacon = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = function (url, data) {
+      if (shouldBlockStoryRequest(url, 'POST')) {
+        return true;
+      }
+      return originalSendBeacon(url, data);
+    };
+  }
 
   // 1. Notify content script on SPA navigation (pushState / replaceState)
   for (const method of ['pushState', 'replaceState']) {
@@ -279,6 +401,9 @@
 
   window.addEventListener('indietok:toggle', (event) => {
     isEnabled = event.detail?.enabled !== false;
+    if (typeof event.detail?.anonymousStories === 'boolean') {
+      anonymousStories = event.detail.anonymousStories;
+    }
     scanForDmEditors();
   });
 

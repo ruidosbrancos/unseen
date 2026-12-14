@@ -147,6 +147,20 @@ body {
   background: var(--text);
 }
 
+.switch-sm {
+  width: 30px;
+  height: 18px;
+}
+
+.switch-sm .slider::before {
+  width: 12px;
+  height: 12px;
+}
+
+.switch-sm input:checked + .slider::before {
+  transform: translateX(12px);
+}
+
 .list {
   display: flex;
   flex-direction: column;
