@@ -8,9 +8,9 @@
   function applySettings(anonStories, fixesEnabled) {
     anonymousStories = anonStories;
     bugFixes = fixesEnabled;
-    document.documentElement.classList.toggle('indietok-fixes-enabled', fixesEnabled);
+    document.documentElement.classList.toggle('unseen-fixes-enabled', fixesEnabled);
     window.dispatchEvent(
-      new CustomEvent('indietok:toggle', {
+      new CustomEvent('unseen:toggle', {
         detail: { anonymousStories: anonStories, bugFixes: fixesEnabled },
       })
     );
@@ -192,7 +192,7 @@
     scheduleRepostTabChecks();
   });
 
-  window.addEventListener('tiktok-fixer:nav', () => {
+  window.addEventListener('unseen:nav', () => {
     handleUrlChange();
     scheduleRepostTabChecks();
   });

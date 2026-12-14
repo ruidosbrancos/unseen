@@ -1,6 +1,4 @@
-# indietok
-
-> Lending a hand to a small indie company currently strapped for resources.
+# unseen
 
 Chrome and Firefox extension for watching TikTok stories anonymously, with optional fixes for desktop Web bugs.
 

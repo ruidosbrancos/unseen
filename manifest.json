@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "indietok",
-  "version": "0.4",
+  "name": "unseen",
+  "version": "0.5",
   "description": "Watch TikTok stories anonymously, with optional desktop Web bug fixes (Reposts tab, DM composer, and duplicate audio).",
   "permissions": ["storage"],
   "icons": {
@@ -10,7 +10,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "indietok",
+    "default_title": "unseen",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",

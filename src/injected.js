@@ -81,13 +81,13 @@
   const originalXhrSend = XMLHttpRequest.prototype.send;
 
   XMLHttpRequest.prototype.open = function (method, url) {
-    this._indietokMethod = method;
-    this._indietokUrl = url;
+    this._unseenMethod = method;
+    this._unseenUrl = url;
     return originalXhrOpen.apply(this, arguments);
   };
 
   XMLHttpRequest.prototype.send = function () {
-    if (shouldBlockStoryRequest(this._indietokUrl, this._indietokMethod)) {
+    if (shouldBlockStoryRequest(this._unseenUrl, this._unseenMethod)) {
       const xhr = this;
       const responseValue =
         xhr.responseType === 'json'
@@ -134,7 +134,7 @@
     if (typeof original === 'function') {
       history[method] = function (...args) {
         const result = original.apply(this, args);
-        window.dispatchEvent(new CustomEvent('tiktok-fixer:nav'));
+        window.dispatchEvent(new CustomEvent('unseen:nav'));
         return result;
       };
     }
@@ -245,7 +245,7 @@
 
   function attachNativeTextarea(container) {
     if (!container) return;
-    const existingTextarea = container.querySelector('.tiktok-fixer-dm-textarea');
+    const existingTextarea = container.querySelector('.unseen-dm-textarea');
     if (existingTextarea) {
       hideOriginalChildren(container, existingTextarea);
       return;
@@ -255,13 +255,13 @@
     const placeholder = hiddenTextbox?.getAttribute('aria-label') || 'Send a message...';
 
     const textarea = document.createElement('textarea');
-    textarea.className = 'tiktok-fixer-dm-textarea';
+    textarea.className = 'unseen-dm-textarea';
     textarea.rows = 1;
     textarea.placeholder = placeholder;
     textarea.setAttribute('aria-label', placeholder);
     textarea.spellcheck = false;
 
-    container.classList.add('tiktok-fixer-replaced');
+    container.classList.add('unseen-dm-replaced');
     container.appendChild(textarea);
     hideOriginalChildren(container, textarea);
 
@@ -351,8 +351,8 @@
     // Hook direct clicks on the external Send button
     const inputArea = container.closest('[class*="DivInputAreaContainer"]') || container.parentElement;
     const row = inputArea?.parentElement;
-    if (row && !row.dataset.tiktokFixerSendHooked) {
-      row.dataset.tiktokFixerSendHooked = '1';
+    if (row && !row.dataset.unseenSendHooked) {
+      row.dataset.unseenSendHooked = '1';
       row.addEventListener(
         'click',
         (event) => {
@@ -411,16 +411,16 @@
       if (bugFixes) {
         attachNativeTextarea(container);
       } else {
-        const ta = container.querySelector('.tiktok-fixer-dm-textarea');
+        const ta = container.querySelector('.unseen-dm-textarea');
         if (ta) {
-          container.classList.remove('tiktok-fixer-replaced');
+          container.classList.remove('unseen-dm-replaced');
           hideOriginalChildren(container, ta);
         }
       }
     }
   }
 
-  window.addEventListener('indietok:toggle', (event) => {
+  window.addEventListener('unseen:toggle', (event) => {
     if (typeof event.detail?.anonymousStories === 'boolean') {
       anonymousStories = event.detail.anonymousStories;
     }

@@ -1,28 +1,28 @@
 /* 1. Keep the Reposts tab (repost-tab) visible when bug fixes are enabled */
-html.indietok-fixes-enabled [data-e2e="repost-tab"][style*="display: none"],
-html.indietok-fixes-enabled [data-e2e="repost-tab"][style*="display:none"] {
+html.unseen-fixes-enabled [data-e2e="repost-tab"][style*="display: none"],
+html.unseen-fixes-enabled [data-e2e="repost-tab"][style*="display:none"] {
   display: flex !important;
 }
 
-html.indietok-fixes-enabled [data-e2e="repost-tab"] {
+html.unseen-fixes-enabled [data-e2e="repost-tab"] {
   visibility: visible !important;
   opacity: 1 !important;
 }
 
 /* 2. Visually hide the broken DraftEditor while the native textarea is active */
-html.indietok-fixes-enabled [data-e2e="dm-new-input-editor"].tiktok-fixer-replaced {
+html.unseen-fixes-enabled [data-e2e="dm-new-input-editor"].unseen-dm-replaced {
   position: relative !important;
 }
 
-html.indietok-fixes-enabled [data-e2e="dm-new-input-editor"].tiktok-fixer-replaced .DraftEditor-root {
+html.unseen-fixes-enabled [data-e2e="dm-new-input-editor"].unseen-dm-replaced .DraftEditor-root {
   display: none !important;
 }
 
-html:not(.indietok-fixes-enabled) .tiktok-fixer-dm-textarea {
+html:not(.unseen-fixes-enabled) .unseen-dm-textarea {
   display: none !important;
 }
 
-.tiktok-fixer-dm-textarea {
+.unseen-dm-textarea {
   display: block;
   width: 100%;
   min-height: 20px;
@@ -42,7 +42,7 @@ html:not(.indietok-fixes-enabled) .tiktok-fixer-dm-textarea {
   caret-color: currentColor;
 }
 
-.tiktok-fixer-dm-textarea::placeholder {
+.unseen-dm-textarea::placeholder {
   color: inherit;
   opacity: 0.55;
 }
