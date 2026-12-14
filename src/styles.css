@@ -1,24 +1,24 @@
-/* 1. Keep the Reposts tab (repost-tab) visible against inline styles or CSS hiding */
-html:not(.indietok-disabled) [data-e2e="repost-tab"][style*="display: none"],
-html:not(.indietok-disabled) [data-e2e="repost-tab"][style*="display:none"] {
+/* 1. Keep the Reposts tab (repost-tab) visible when bug fixes are enabled */
+html.indietok-fixes-enabled [data-e2e="repost-tab"][style*="display: none"],
+html.indietok-fixes-enabled [data-e2e="repost-tab"][style*="display:none"] {
   display: flex !important;
 }
 
-html:not(.indietok-disabled) [data-e2e="repost-tab"] {
+html.indietok-fixes-enabled [data-e2e="repost-tab"] {
   visibility: visible !important;
   opacity: 1 !important;
 }
 
 /* 2. Visually hide the broken DraftEditor while the native textarea is active */
-html:not(.indietok-disabled) [data-e2e="dm-new-input-editor"].tiktok-fixer-replaced {
+html.indietok-fixes-enabled [data-e2e="dm-new-input-editor"].tiktok-fixer-replaced {
   position: relative !important;
 }
 
-html:not(.indietok-disabled) [data-e2e="dm-new-input-editor"].tiktok-fixer-replaced .DraftEditor-root {
+html.indietok-fixes-enabled [data-e2e="dm-new-input-editor"].tiktok-fixer-replaced .DraftEditor-root {
   display: none !important;
 }
 
-html.indietok-disabled .tiktok-fixer-dm-textarea {
+html:not(.indietok-fixes-enabled) .tiktok-fixer-dm-textarea {
   display: none !important;
 }
 

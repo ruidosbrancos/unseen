@@ -2,32 +2,32 @@
   'use strict';
 
   const api = typeof browser !== 'undefined' ? browser : chrome;
-  let isEnabled = true;
   let anonymousStories = true;
+  let bugFixes = false;
 
-  function applySettings(enabled, anonStories) {
-    isEnabled = enabled;
+  function applySettings(anonStories, fixesEnabled) {
     anonymousStories = anonStories;
-    document.documentElement.classList.toggle('indietok-disabled', !enabled);
+    bugFixes = fixesEnabled;
+    document.documentElement.classList.toggle('indietok-fixes-enabled', fixesEnabled);
     window.dispatchEvent(
       new CustomEvent('indietok:toggle', {
-        detail: { enabled, anonymousStories: anonStories },
+        detail: { anonymousStories: anonStories, bugFixes: fixesEnabled },
       })
     );
-    if (enabled) {
+    if (fixesEnabled) {
       ensureRepostTabVisible();
     }
   }
 
-  api.storage?.local?.get({ enabled: true, anonymousStories: true }, (res) => {
-    applySettings(res?.enabled !== false, res?.anonymousStories !== false);
+  api.storage?.local?.get({ anonymousStories: true, bugFixes: false }, (res) => {
+    applySettings(res?.anonymousStories !== false, Boolean(res?.bugFixes));
   });
 
   api.storage?.onChanged?.addListener((changes, area) => {
     if (area === 'local') {
-      const nextEnabled = 'enabled' in changes ? changes.enabled.newValue !== false : isEnabled;
       const nextAnon = 'anonymousStories' in changes ? changes.anonymousStories.newValue !== false : anonymousStories;
-      applySettings(nextEnabled, nextAnon);
+      const nextFixes = 'bugFixes' in changes ? Boolean(changes.bugFixes.newValue) : bugFixes;
+      applySettings(nextAnon, nextFixes);
     }
   });
 
@@ -71,7 +71,7 @@
   }
 
   function ensureRepostTabVisible() {
-    if (!isEnabled) return;
+    if (!bugFixes) return;
     const tabs = document.querySelectorAll(REPOST_TAB_SELECTOR);
     for (const tab of tabs) {
       if (tab.style.display === 'none') {
@@ -91,7 +91,7 @@
   }
 
   function tryRestoreRepostTab() {
-    if (!isEnabled) return;
+    if (!bugFixes) return;
     ensureRepostTabVisible();
     if (!pendingRepostRestore) return;
 

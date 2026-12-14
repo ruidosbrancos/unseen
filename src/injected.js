@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  let isEnabled = true;
   let anonymousStories = true;
+  let bugFixes = false;
 
   const DM_EDITOR_CONTAINER = '[data-e2e="dm-new-input-editor"]';
   const DM_TEXTBOX_SELECTOR = '.public-DraftEditor-content[contenteditable="true"][role="textbox"]';
@@ -31,7 +31,7 @@
   ];
 
   function shouldBlockStoryRequest(rawUrl, method) {
-    if (!isEnabled || !anonymousStories || !rawUrl) return false;
+    if (!anonymousStories || !rawUrl) return false;
     try {
       const parsed = new URL(String(rawUrl), location.href);
       const host = parsed.hostname.toLowerCase();
@@ -222,7 +222,7 @@
   function hideOriginalChildren(container, textarea) {
     for (const child of Array.from(container.children)) {
       if (child !== textarea && child instanceof HTMLElement) {
-        if (isEnabled) {
+        if (bugFixes) {
           if (child.style.display !== 'none') {
             child.style.setProperty('display', 'none', 'important');
           }
@@ -233,7 +233,7 @@
     }
     const tb = container.querySelector(DM_TEXTBOX_SELECTOR);
     if (tb instanceof HTMLElement) {
-      if (isEnabled) {
+      if (bugFixes) {
         if (tb.style.display !== 'none') {
           tb.style.setProperty('display', 'none', 'important');
         }
@@ -265,13 +265,14 @@
     container.appendChild(textarea);
     hideOriginalChildren(container, textarea);
 
-    let lastUserInputAt = 0;
+    let lastSyncedText = '';
     let ignoreDraftObserverUntil = 0;
 
     function syncTextareaToDraft() {
       const target = findDraftEditorTarget(container);
       if (!target) return;
 
+      lastSyncedText = textarea.value;
       const currentStateText = getEditorPlainText(target.props.editorState);
       if (currentStateText === textarea.value) return;
 
@@ -283,14 +284,27 @@
       }
     }
 
+    function syncDraftToTextarea() {
+      if (Date.now() < ignoreDraftObserverUntil) return;
+      const target = findDraftEditorTarget(container);
+      if (!target) return;
+
+      const stateText = getEditorPlainText(target.props.editorState);
+      if (stateText !== lastSyncedText && stateText !== textarea.value) {
+        textarea.value = stateText;
+        lastSyncedText = stateText;
+        autoResizeTextarea(textarea);
+      }
+    }
+
     function resetTextareaAfterSend() {
       ignoreDraftObserverUntil = Date.now() + 800;
+      lastSyncedText = '';
       textarea.value = '';
       autoResizeTextarea(textarea);
     }
 
     textarea.addEventListener('input', () => {
-      lastUserInputAt = Date.now();
       autoResizeTextarea(textarea);
       syncTextareaToDraft();
     });
@@ -360,34 +374,41 @@
       );
     }
 
-    // Mirror external Draft.js changes (e.g. emoji picker) ONLY when user is not actively typing or just sent
+    // Mirror external Draft.js changes (e.g. emojis picked from TikTok's emoji panel)
     const draftRoot = container.querySelector('.DraftEditor-root');
     if (draftRoot) {
       draftRoot.style.setProperty('display', 'none', 'important');
       const draftObserver = new MutationObserver(() => {
-        if (
-          document.activeElement === textarea ||
-          Date.now() - lastUserInputAt < 350 ||
-          Date.now() < ignoreDraftObserverUntil
-        ) {
-          return;
-        }
-        const target = findDraftEditorTarget(container);
-        if (!target) return;
-        const stateText = getEditorPlainText(target.props.editorState);
-        if (stateText !== textarea.value) {
-          textarea.value = stateText;
-          autoResizeTextarea(textarea);
-        }
+        syncDraftToTextarea();
       });
       draftObserver.observe(draftRoot, { childList: true, subtree: true, characterData: true });
     }
+
+    // Also poll briefly when the user clicks outside the input (e.g. inside the emoji picker popup)
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (!bugFixes) return;
+        const el = event.target instanceof Element ? event.target : null;
+        if (!el || container.contains(el)) return;
+        if (
+          el.closest(
+            '[data-e2e*="emoji"], [class*="Emoji" i], [class*="emoji" i], [role="dialog"], [class*="Popover" i], [class*="Popup" i]'
+          )
+        ) {
+          requestAnimationFrame(syncDraftToTextarea);
+          setTimeout(syncDraftToTextarea, 50);
+          setTimeout(syncDraftToTextarea, 150);
+        }
+      },
+      true
+    );
   }
 
   function scanForDmEditors() {
     const containers = document.querySelectorAll(DM_EDITOR_CONTAINER);
     for (const container of containers) {
-      if (isEnabled) {
+      if (bugFixes) {
         attachNativeTextarea(container);
       } else {
         const ta = container.querySelector('.tiktok-fixer-dm-textarea');
@@ -400,9 +421,11 @@
   }
 
   window.addEventListener('indietok:toggle', (event) => {
-    isEnabled = event.detail?.enabled !== false;
     if (typeof event.detail?.anonymousStories === 'boolean') {
       anonymousStories = event.detail.anonymousStories;
+    }
+    if (typeof event.detail?.bugFixes === 'boolean') {
+      bugFixes = event.detail.bugFixes;
     }
     scanForDmEditors();
   });
@@ -420,7 +443,7 @@
   }
 
   function enforceSingleUnmutedMedia(triggerEl) {
-    if (!isEnabled) return;
+    if (!bugFixes) return;
 
     const playingUnmuted = Array.from(document.querySelectorAll('video, audio')).filter(
       (m) => !m.paused && !m.ended && !m.muted && m.volume > 0

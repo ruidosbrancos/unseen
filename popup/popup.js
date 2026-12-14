@@ -3,10 +3,10 @@
 
   const api = typeof browser !== 'undefined' ? browser : chrome;
   const versionEl = document.getElementById('version');
-  const toggleEl = document.getElementById('toggle');
   const storiesEl = document.getElementById('toggle-stories');
-  const dotEl = document.getElementById('status-dot');
-  const statusTextEl = document.getElementById('status-text');
+  const storiesDotEl = document.getElementById('stories-dot');
+  const storiesStatusEl = document.getElementById('stories-status');
+  const fixesEl = document.getElementById('toggle-fixes');
   const listEl = document.getElementById('fixes-list');
 
   if (versionEl && api.runtime?.getManifest) {
@@ -16,33 +16,31 @@
     }
   }
 
-  function renderState(enabled, anonymousStories) {
-    if (toggleEl) toggleEl.checked = enabled;
-    if (storiesEl) {
-      storiesEl.checked = anonymousStories;
-      storiesEl.disabled = !enabled;
-    }
-    if (dotEl) dotEl.classList.toggle('is-off', !enabled);
-    if (listEl) listEl.classList.toggle('is-off', !enabled);
-    if (statusTextEl) statusTextEl.textContent = enabled ? 'Active' : 'Off';
+  function renderState(anonymousStories, bugFixes) {
+    if (storiesEl) storiesEl.checked = anonymousStories;
+    if (storiesDotEl) storiesDotEl.classList.toggle('is-off', !anonymousStories);
+    if (storiesStatusEl) storiesStatusEl.textContent = anonymousStories ? 'Active' : 'Off';
+    if (fixesEl) fixesEl.checked = bugFixes;
+    if (listEl) listEl.classList.toggle('is-off', !bugFixes);
   }
 
-  api.storage.local.get({ enabled: true, anonymousStories: true }, (res) => {
-    renderState(res?.enabled !== false, res?.anonymousStories !== false);
+  api.storage.local.get({ anonymousStories: true, bugFixes: false }, (res) => {
+    renderState(res?.anonymousStories !== false, Boolean(res?.bugFixes));
   });
-
-  if (toggleEl) {
-    toggleEl.addEventListener('change', () => {
-      const enabled = toggleEl.checked;
-      const anonymousStories = storiesEl ? storiesEl.checked : true;
-      renderState(enabled, anonymousStories);
-      api.storage.local.set({ enabled });
-    });
-  }
 
   if (storiesEl) {
     storiesEl.addEventListener('change', () => {
-      api.storage.local.set({ anonymousStories: storiesEl.checked });
+      const anonymousStories = storiesEl.checked;
+      renderState(anonymousStories, fixesEl ? fixesEl.checked : false);
+      api.storage.local.set({ anonymousStories });
+    });
+  }
+
+  if (fixesEl) {
+    fixesEl.addEventListener('change', () => {
+      const bugFixes = fixesEl.checked;
+      renderState(storiesEl ? storiesEl.checked : true, bugFixes);
+      api.storage.local.set({ bugFixes });
     });
   }
 })();

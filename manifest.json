@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "indietok",
-  "version": "0.3",
-  "description": "Watch TikTok stories anonymously, plus fixes for the disappearing Reposts tab, broken Draft.js DM input, and duplicate audio.",
+  "version": "0.4",
+  "description": "Watch TikTok stories anonymously, with optional desktop Web bug fixes (Reposts tab, DM composer, and duplicate audio).",
   "permissions": ["storage"],
   "icons": {
     "16": "icons/icon-16.png",

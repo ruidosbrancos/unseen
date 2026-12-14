@@ -2,25 +2,21 @@
 
 > Lending a hand to a small indie company currently strapped for resources.
 
-Chrome and Firefox extension to watch TikTok stories anonymously and fix the desktop Web bugs they refuse to fix themselves.
+Chrome and Firefox extension for watching TikTok stories anonymously, with optional fixes for desktop Web bugs.
 
-## What it does
+## Main feature
 
-### Anonymous story viewing
+### Anonymous story viewing (on by default)
 
-Blocks TikTok's story view receipts (`story/view`, `story/sec/`), play/stats endpoints (`aweme/stats`, `item/stats`, `interaction/`), and analytics telemetry hosts directly in the page (`fetch`, `XMLHttpRequest`, and `sendBeacon`) with a harmless local `200 OK` response so nothing retries or errors out. Includes its own toggle in the popup.
+Blocks TikTok's story view receipts (`story/view`, `story/sec/`), play/stats endpoints (`aweme/stats`, `item/stats`, `interaction/`), and analytics telemetry hosts directly in the page (`fetch`, `XMLHttpRequest`, and `sendBeacon`), returning a local `200 OK` response so playback continues without errors or retries.
 
-### Desktop Web fixes
+## Optional bug fixes (off by default)
 
-Ever had to hit F5 because TikTok decided it's a sin to watch a video from the Reposts tab and return to it without the whole tab disappearing? Yeah.
+Enable **Bug fixes** in the popup to turn these on (saved locally):
 
-TikTok hides `[data-e2e="repost-tab"]` with `display: none` for no reason, and closing a video (`X`) also kicks you back to the Videos tab. The extension keeps the tab visible and puts you back on it as soon as the video closes, so you don't have to hit F5 every time you leave a reposted video.
-
-Ever deleted what you typed in TikTok DMs only to find out after hitting send that it was secretly stored somewhere and got sent along anyway? Yeah, if you regretted typing something and ended up sending it by accident, sorry.
-
-The DM box uses a Draft.js `contenteditable`, which keeps deleted text in React state even when the box looks empty. You clear a message, type something else, hit send, and it sends the old garbage mixed in unless you reload the page. indietok hides the broken input and puts a plain `<textarea>` on top of it, synced one-way to Draft.js, so Backspace actually deletes what you typed.
-
-Opening videos from DMs can also play two unmuted `<video>` elements at once (echoed audio). indietok keeps only the main visible player unmuted and pauses duplicates.
+- Keeps the Reposts tab (`[data-e2e="repost-tab"]`) visible and restores it after closing a video.
+- Replaces the Draft.js DM input with a native `<textarea>` so deleted text is not retained or sent.
+- Pauses duplicate unmuted `<video>`/`<audio>` elements when opening DM videos.
 
 ## Install
 

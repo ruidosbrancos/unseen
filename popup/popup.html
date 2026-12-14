@@ -13,43 +13,45 @@
           <img class="logo" src="../icons/icon-48.png" alt="indietok" width="24" height="24" />
           <span class="name">indietok</span>
         </div>
-        <span id="version" class="version">0.3</span>
+        <span id="version" class="version">0.4</span>
       </header>
 
-      <section class="status-row" aria-label="Extension status">
+      <section class="status-row" aria-label="Anonymous story viewing">
         <div class="status-left">
-          <span id="status-dot" class="dot" aria-hidden="true"></span>
-          <span id="status-text" class="status-text">Active</span>
+          <span id="stories-dot" class="dot" aria-hidden="true"></span>
+          <div class="status-copy">
+            <span class="status-title">Anonymous stories</span>
+            <span id="stories-status" class="status-sub">Active</span>
+          </div>
         </div>
-        <label class="switch" aria-label="Toggle indietok">
-          <input id="toggle" type="checkbox" checked />
+        <label class="switch" aria-label="Toggle anonymous story viewing">
+          <input id="toggle-stories" type="checkbox" checked />
           <span class="slider"></span>
         </label>
       </section>
 
-      <section id="fixes-list" class="list" aria-label="Active features">
-        <div class="item">
-          <span class="item-title">Anonymous stories</span>
-          <label class="switch switch-sm" aria-label="Toggle anonymous story viewing">
-            <input id="toggle-stories" type="checkbox" checked />
+      <section class="section">
+        <div class="section-header">
+          <span class="section-title">Bug fixes</span>
+          <label class="switch switch-sm" aria-label="Toggle desktop bug fixes">
+            <input id="toggle-fixes" type="checkbox" />
             <span class="slider"></span>
           </label>
         </div>
-        <div class="item">
-          <span class="item-title">Reposts tab</span>
-          <span class="item-meta">Visible</span>
-        </div>
-        <div class="item">
-          <span class="item-title">Video close</span>
-          <span class="item-meta">Preserved</span>
-        </div>
-        <div class="item">
-          <span class="item-title">DM composer</span>
-          <span class="item-meta">Native</span>
-        </div>
-        <div class="item">
-          <span class="item-title">Single audio</span>
-          <span class="item-meta">Deduplicated</span>
+
+        <div id="fixes-list" class="list is-off" aria-label="Optional bug fixes">
+          <div class="item">
+            <span class="item-title">Reposts tab</span>
+            <span class="item-meta">Visible &amp; preserved</span>
+          </div>
+          <div class="item">
+            <span class="item-title">DM composer</span>
+            <span class="item-meta">Native textarea</span>
+          </div>
+          <div class="item">
+            <span class="item-title">Single audio</span>
+            <span class="item-meta">No duplicates</span>
+          </div>
         </div>
       </section>
     </main>
